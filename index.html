@@ -180,16 +180,34 @@ for (let i = 0; i < 40; i++) {
 }
 
 // sons
-const musica = document.querySelector("#musica");
-const miado = document.querySelector("#miado");
-let fimDoMiado, aberto = false;
+const VOLUME_MUSICA = 0.2; // de 0 a 1
+const VOLUME_MIADO = 0.6;
 
-// toca o miado repetindo pelo tempo pedido (em segundos)
-function miar(segundos) {
-    clearTimeout(fimDoMiado);
-    miado.currentTime = 0;
-    miado.play();
-    fimDoMiado = setTimeout(() => miado.pause(), segundos * 1000);
+const musica = document.querySelector("#musica");
+let audio, somDoMiado;
+
+function iniciarSons() {
+    audio = new AudioContext();
+    const volume = audio.createGain();
+    volume.gain.value = VOLUME_MUSICA;
+    audio.createMediaElementSource(musica).connect(volume).connect(audio.destination);
+
+    fetch("som/miado.mp3")
+        .then(resposta => resposta.arrayBuffer())
+        .then(dados => audio.decodeAudioData(dados))
+        .then(som => somDoMiado = som);
+}
+
+// toca um miado; cada chamada é independente, então eles se sobrepõem
+function miar(atraso, velocidade, altura) {
+    if (!somDoMiado) return;
+    const fonte = audio.createBufferSource();
+    const volume = audio.createGain();
+    fonte.buffer = somDoMiado;
+    fonte.playbackRate.value = velocidade; // muda o tom do miado
+    volume.gain.value = altura;
+    fonte.connect(volume).connect(audio.destination);
+    fonte.start(audio.currentTime + atraso);
 }
 
 // abrir o presente
@@ -197,21 +215,28 @@ const presente = document.querySelector("#presente");
 presente.addEventListener("click", () => {
     presente.disabled = true;
     presente.classList.add("abrindo");
-    aberto = true;
+    iniciarSons();
     musica.play();
     setTimeout(() => document.querySelector("#capa").classList.add("escondida"), 900);
 });
 
-// pausa a música quando a pessoa vai para outra aba (ex.: Spotify)
+// pausa os sons quando a pessoa vai para outra aba (ex.: Spotify)
 document.addEventListener("visibilitychange", () => {
-    if (aberto) document.hidden ? musica.pause() : musica.play();
+    if (!audio) return;
+    if (document.hidden) {
+        musica.pause();
+        audio.suspend();
+    } else {
+        audio.resume();
+        musica.play();
+    }
 });
 
-// gato avançando na tela por 5 segundos
+// gato avançando na tela por 5 segundos, com um miado só
 const susto = document.querySelector("#susto");
 document.querySelector("#bt-susto").addEventListener("click", () => {
     susto.classList.add("avancar");
-    miar(5);
+    miar(0, 1, VOLUME_MIADO);
 });
 susto.addEventListener("animationend", () => susto.classList.remove("avancar"));
 
@@ -229,7 +254,10 @@ document.querySelector("#bt-chuva").addEventListener("click", () => {
         gota.addEventListener("animationend", () => gota.remove());
         document.body.appendChild(gota);
     }
-    miar(8);
+    // 40 miados espalhados em 6 segundos, com tons diferentes
+    for (let i = 0; i < 40; i++) {
+        miar(Math.random() * 6, 0.8 + Math.random() * 0.6, VOLUME_MIADO / 2);
+    }
 });
 </script>
 </body>
