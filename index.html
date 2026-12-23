@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Natal!</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Flavors&display=swap');
+
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: darkred url("img/natalfundo.gif") center / cover fixed;
+    color: white;
+    font-family: Georgia, serif;
+    text-align: center;
+    text-shadow: 0 2px 6px black;
+}
+main { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 16px 40px; }
+h1, h2, .botao, #capa p { font-family: "Flavors", cursive; font-weight: normal; }
+h1 { margin: 0; font-size: clamp(44px, 10vw, 90px); }
+.cartao {
+    max-width: 560px;
+    padding: 16px 24px;
+    background: rgba(120, 0, 0, .85);
+    border: 3px solid gold;
+    border-radius: 20px;
+    font-size: 18px;
+    line-height: 1.5;
+}
+.cartao h2 { margin: 0; font-size: 32px; color: gold; }
+.gatos { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 12px; }
+.gatos img { height: 110px; max-width: 28vw; object-fit: contain; pointer-events: none; }
+
+/* no PC os gatos se espalham pela tela */
+@media (min-width: 900px) {
+    .gatos { display: contents; }
+    .gatos img { position: fixed; height: 24vh; max-width: 17vw; }
+    .gatos img:nth-child(1) { left: 3%;  top: 6%; }
+    .gatos img:nth-child(2) { right: 4%; top: 9%; }
+    .gatos img:nth-child(3) { left: 11%; top: 40%; }
+    .gatos img:nth-child(4) { right: 10%; top: 42%; }
+    .gatos img:nth-child(5) { left: 4%;  bottom: 3%; }
+    .gatos img:nth-child(6) { right: 3%; bottom: 3%; }
+}
+.botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.botao {
+    padding: 12px 28px;
+    font-size: 24px;
+    color: white;
+    background: darkred;
+    border: 3px solid gold;
+    border-radius: 40px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+/* presente */
+#capa {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    padding: 16px;
+    background: darkred;
+    font-size: 32px;
+    transition: opacity .6s, visibility .6s;
+}
+#capa.escondida { opacity: 0; visibility: hidden; }
+#presente {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font-size: 180px;
+    animation: balancar 1.2s ease-in-out infinite;
+}
+#presente img { display: block; width: min(300px, 75vw); max-height: 45vh; object-fit: contain; }
+#presente.abrindo { animation: sumir .9s forwards; }
+@keyframes balancar { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+@keyframes sumir { 40% { transform: scale(1.3) rotate(8deg); } 100% { transform: scale(0); opacity: 0; } }
+
+/* neve */
+.floco { position: fixed; top: -30px; pointer-events: none; animation: nevar linear infinite; }
+@keyframes nevar { to { transform: translateY(110vh) rotate(360deg); } }
+
+/* gato que avança na tela */
+#susto {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 8;
+    pointer-events: none;
+    visibility: hidden;
+}
+#susto.avancar { visibility: visible; animation: avancar 5s forwards; }
+@keyframes avancar {
+    0%   { transform: scale(0); }
+    15%  { transform: scale(1.1); }
+    85%  { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* chuva de gatos */
+.gota {
+    position: fixed;
+    top: -60px;
+    width: 40px;
+    height: 50px;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 7;
+    animation: chover linear forwards;
+}
+@keyframes chover { to { transform: translateY(calc(100vh + 120px)); } }
+</style>
+</head>
+<body>
+
+<div id="capa">
+    <p>Tem um presente para você!</p>
+    <button id="presente" aria-label="Abrir o presente">
+        <!-- coloque o seu PNG em img/presente.png -->
+        <img src="img/presente.png" alt="" onerror="this.replaceWith('🎁')">
+    </button>
+    <p>Toque para desembrulhar</p>
+</div>
+
+<main>
+    <h1>⛄ Feliz Natal ⛄</h1>
+
+    <section class="cartao">
+        <h2>Para você,</h2>
+        <p>Que o seu Natal tenha muito carinho, comida boa e gatinhos dançando.
+           E que o ano novo venha cheio de coisas boas!</p>
+    </section>
+
+    <section class="gatos">
+        <img src="img/catcat.gif" alt="">
+        <img src="img/fatcat.gif" alt="">
+        <img src="img/cat.gif" alt="">
+        <img src="img/catb.gif" alt="">
+        <img src="img/gato.gif" alt="">
+        <img src="img/gatito.gif" alt="">
+    </section>
+
+    <section class="botoes">
+        <!-- TROQUE o href pelo link da sua playlist -->
+        <a class="botao" href="https://open.spotify.com/" target="_blank" rel="noopener">🎵 Playlist de Natal</a>
+        <button class="botao" id="bt-susto">🐱 Não clique aqui</button>
+        <button class="botao" id="bt-chuva">🌧️ Chuva de gatos</button>
+    </section>
+</main>
+
+<!-- coloque o seu PNG em img/susto.png -->
+<img id="susto" src="img/susto.png" alt="">
+
+<!-- coloque os seus áudios na pasta som -->
+<audio id="musica" src="som/musica.mp3" loop preload="auto"></audio>
+<audio id="miado" src="som/miado.mp3" loop preload="auto"></audio>
+
+<script>
+// neve
+for (let i = 0; i < 40; i++) {
+    const floco = document.createElement("span");
+    floco.className = "floco";
+    floco.textContent = "❄";
+    floco.style.left = Math.random() * 100 + "%";
+    floco.style.fontSize = 10 + Math.random() * 18 + "px";
+    floco.style.animationDuration = 6 + Math.random() * 8 + "s";
+    floco.style.animationDelay = -Math.random() * 14 + "s";
+    document.body.appendChild(floco);
+}
+
+// sons
+const musica = document.querySelector("#musica");
+const miado = document.querySelector("#miado");
+let fimDoMiado, aberto = false;
+
+// toca o miado repetindo pelo tempo pedido (em segundos)
+function miar(segundos) {
+    clearTimeout(fimDoMiado);
+    miado.currentTime = 0;
+    miado.play();
+    fimDoMiado = setTimeout(() => miado.pause(), segundos * 1000);
+}
+
+// abrir o presente
+const presente = document.querySelector("#presente");
+presente.addEventListener("click", () => {
+    presente.disabled = true;
+    presente.classList.add("abrindo");
+    aberto = true;
+    musica.play();
+    setTimeout(() => document.querySelector("#capa").classList.add("escondida"), 900);
+});
+
+// pausa a música quando a pessoa vai para outra aba (ex.: Spotify)
+document.addEventListener("visibilitychange", () => {
+    if (aberto) document.hidden ? musica.pause() : musica.play();
+});
+
+// gato avançando na tela por 5 segundos
+const susto = document.querySelector("#susto");
+document.querySelector("#bt-susto").addEventListener("click", () => {
+    susto.classList.add("avancar");
+    miar(5);
+});
+susto.addEventListener("animationend", () => susto.classList.remove("avancar"));
+
+// chuva de gatos
+document.querySelector("#bt-chuva").addEventListener("click", () => {
+    const gatos = document.querySelectorAll(".gatos img");
+    for (let i = 0; i < 150; i++) {
+        const gota = document.createElement("img");
+        gota.src = gatos[i % gatos.length].src;
+        gota.alt = "";
+        gota.className = "gota";
+        gota.style.left = Math.random() * 95 + "%";
+        gota.style.animationDuration = 1 + Math.random() + "s";
+        gota.style.animationDelay = Math.random() * 6 + "s";
+        gota.addEventListener("animationend", () => gota.remove());
+        document.body.appendChild(gota);
+    }
+    miar(8);
+});
+</script>
+</body>
+</html>
